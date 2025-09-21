@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Scheduler</title>
+    <link rel="stylesheet" type="text/css" href="design.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #BBDCE5;
+        }
+
+        #div1 {
+            margin: 100px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+            height: 60px;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        td {
+            background-color: #e8f8e8;
+        }
+
+        button {
+            padding: 8px 16px;
+            margin: 10px 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        dialog {
+            border: none;
+            border-radius: 10px;
+            padding: 50px 40px;
+            background-color: rgba(219, 233, 250);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            width: 60%;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        input[type="number"] {
+            width: 120px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="div1">
+        <h2>Welcome to Scheduler!</h2>
+        <button id="openModal">Open Scheduler</button>
+    </div>
+
+    <dialog id="schedulerModal">
+        <h1 id="h2">Senior High School Scheduler</h1>
+
+        <label for="strand" id="strandName"><b>Strand</b></label>
+        <select id="strand">
+            <option value="">Select Strand</option>
+            <option value="ABM">ABM</option>
+            <option value="TVL-ICT">TVL-ICT</option>
+            <option value="HUMSS">HUMSS</option>
+            <option value="AD">Arts and Design/GAS</option>
+        </select>
+
+        <br /><br />
+
+        <label for="grade" id="gradeName"><b>Grade</b></label>
+        <select id="grade">
+            <option value="">Select Grade</option>
+            <option value="Grade 11">Grade 11</option>
+            <option value="Grade 12">Grade 12</option>
+        </select>
+
+        <br /><br />
+
+        <h3 id="coreSub">Add Core Subject</h3>
+        <input type="text" id="coreSubjectInput" placeholder="Subject name"  />
+        <input type="text" id="coreTeacherInput" placeholder="Teacher" />
+        <input type="number" id="coreTimesInput" placeholder="Times per week" min="1" />
+        <button onclick="addSubject('core')" id="addSubject">Add Core</button>
+        <ul id="coreSubjectsList"></ul>
+
+        <h3 id="specializedSub">Add Specialized Subject</h3>
+        <input type="text" id="strandInput" placeholder="Strand (e.g., ABM)" />
+        <input type="text" id="specSubjectInput" placeholder="Subject name" />
+        <input type="text" id="specTeacherInput" placeholder="Teacher" />
+        <input type="number" id="specTimesInput" placeholder="Times per week" min="1" />
+        <button onclick="addSubject('specialized')" id="addSpecialized">Add Specialized</button>
+        <ul id="specSubjectsList"></ul>
+
+        <br />
+        <button onclick="generateSchedules()" id="genSched">Generate Schedule</button>
+        <button onclick="clearSubjects('core')" id="clear">Clear Core</button>
+        <button onclick="clearSubjects('specialized')" id="clearSpec">Clear Specialized</button>
+        <button id="closeModal">Close</button>
+
+        <div
+            id="loading"
+            style="display: none; text-align: center; color: #555; font-style: italic; margin-bottom: 20px;"
+        >
+            Generating schedule, please wait...
+        </div>
+
+        <div id="scheduleOutput"></div>
+
+        <!-- Added output containers -->
+        <div id="output" style="margin-top: 20px;"></div>
+
+        <h3>Teacher Schedule Lookup</h3>
+        <input type="text" id="teacherLookup" placeholder="Enter teacher name" />
+        <button onclick="showTeacherSchedule()">Lookup</button>
+
+        <div id="teacherOutput" style="margin-top: 20px;"></div>
+    </dialog>
+
+    <script>
+        const openModal = document.getElementById("openModal");
+        const closeModal = document.getElementById("closeModal");
+        const schedulerModal = document.getElementById("schedulerModal");
+
+        openModal.onclick = () => schedulerModal.showModal();
+        closeModal.onclick = () => {
+            schedulerModal.close();
+            document.getElementById("scheduleOutput").innerHTML = "";
+            document.getElementById("output").innerHTML = "";
+            document.getElementById("teacherOutput").innerHTML = "";
+        };
+
+        const TIME_SLOTS = [
+            "7:00–8:30 AM",
+            "8:30–9:50 AM",
+            "9:50–10:20 AM (BREAK)",
+            "10:20–11:40 AM",
+            "11:40–1:00 PM",
+        ];
+        const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+        const SECTIONS = {
+            "Grade 11": ["ABM", "HUMSS", "AD", "TVL-ICT", "GAS"],
+            "Grade 12": ["ABM", "HUMSS", "AD", "TVL-ICT"],
+        };
+
+        let coreSubjects = [];
+        let specializedSubjects = {};
+        let idCounter = 0;
+        let scheduleRecords = [];
+
+        function addSubject(type) {
+            if (type === "core") {
+                const subj = document.getElementById("coreSubjectInput").value.trim();
+                const teacher = document.getElementById("coreTeacherInput").value.trim();
+                const times = parseInt(document.getElementById("coreTimesInput").value);
+                if (!subj || !teacher || !times) {
+                    alert("Enter subject, teacher, and times/week.");
+                    return;
+                }
+                coreSubjects.push({ id: ++idCounter, subject: subj, teacher, times });
+                document.getElementById("coreSubjectInput").value = "";
+                document.getElementById("coreTeacherInput").value = "";
+                document.getElementById("coreTimesInput").value = "";
+                renderSubjectList("core");
+            } else {
+                const strand = document.getElementById("strandInput").value.trim();
+                const subj = document.getElementById("specSubjectInput").value.trim();
+                const teacher = document.getElementById("specTeacherInput").value.trim();
+                const times = parseInt(document.getElementById("specTimesInput").value);
+                if (!strand || !subj || !teacher || !times) {
+                    alert("Enter strand, subject, teacher, and times/week.");
+                    return;
+                }
+                if (!specializedSubjects[strand]) specializedSubjects[strand] = [];
+                specializedSubjects[strand].push({ id: ++idCounter, subject: subj, teacher, times });
+                document.getElementById("specSubjectInput").value = "";
+                document.getElementById("specTeacherInput").value = "";
+                document.getElementById("specTimesInput").value = "";
+                renderSubjectList("specialized");
+            }
+        }
+
+        function removeSubject(type, strand, id) {
+            if (type === "core") {
+                coreSubjects = coreSubjects.filter((s) => s.id !== id);
+                renderSubjectList("core");
+            } else {
+                specializedSubjects[strand] = specializedSubjects[strand].filter((s) => s.id !== id);
+                renderSubjectList("specialized");
+            }
+        }
+
+        function clearSubjects(type) {
+            if (type === "core") {
+                coreSubjects = [];
+                renderSubjectList("core");
+            } else {
+                specializedSubjects = {};
+                renderSubjectList("specialized");
+            }
+        }
+
+        function renderSubjectList(type) {
+    if (type === "core") {
+        const list = document.getElementById("coreSubjectsList");
+        list.innerHTML = "";
+        coreSubjects.forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = item.subject + " — " + item.teacher + " (" + item.times + "x/week)";
+            const btn = document.createElement("button");
+            btn.textContent = "Remove";
+            btn.onclick = () => removeSubject("core", null, item.id);
+            li.appendChild(btn);
+            list.appendChild(li);
+        });
+    } else {
+        const list = document.getElementById("specSubjectsList");
+        list.innerHTML = "";
+
+        for (const strand in specializedSubjects) {
+            const strandLabel = document.createElement("h4");
+            strandLabel.textContent = strand;
+            list.appendChild(strandLabel);
+
+            const ul = document.createElement("ul");
+            specializedSubjects[strand].forEach((item) => {
+                const li = document.createElement("li");
+                li.textContent = item.subject + " — " + item.teacher + " (" + item.times + "x/week)";
+                const btn = document.createElement("button");
+                btn.textContent = "Remove";
+                btn.onclick = () => removeSubject("specialized", strand, item.id);
+                li.appendChild(btn);
+                ul.appendChild(li);
+            });
+            list.appendChild(ul);
+        }
+    }
+}
+
+        function generateSchedules() {
+    const grade = document.getElementById("grade").value.trim();
+    if (!SECTIONS[grade]) {
+        alert("Enter a valid grade: Grade 11 or Grade 12");
+        return;
+    }
+
+    const loading = document.getElementById("loading");
+    const out = document.getElementById("output");
+
+    // Show loading
+    loading.style.display = "block";
+    out.innerHTML = "";
+    scheduleRecords = [];
+
+    // Simulate delay
+    setTimeout(() => {
+        SECTIONS[grade].forEach((section) => {
+            const h = document.createElement("h3");
+            h.textContent = grade + " — " + section;
+            out.appendChild(h);
+
+            const table = document.createElement("table");
+            const thead = document.createElement("thead");
+            const trh = document.createElement("tr");
+            trh.appendChild(document.createElement("th")).textContent = "Time";
+            DAYS.forEach((d) => {
+                trh.appendChild(document.createElement("th")).textContent = d;
+            });
+            thead.appendChild(trh);
+            table.appendChild(thead);
+
+            // Collect subjects
+            let pool = [];
+            pool = pool.concat(coreSubjects.flatMap((s) => Array(s.times).fill(s)));
+            if (specializedSubjects[section]) {
+                pool = pool.concat(specializedSubjects[section].flatMap((s) => Array(s.times).fill(s)));
+            }
+
+            pool = shuffle(pool);
+
+            // Track subjects already used per day
+            let usedPerDay = {};
+            DAYS.forEach((d) => (usedPerDay[d] = new Set()));
+
+            // Track subjects already used per timeslot (across all days)
+            let usedPerSlot = {};
+            TIME_SLOTS.forEach((slot) => (usedPerSlot[slot] = new Set()));
+
+            const tbody = document.createElement("tbody");
+            for (const slot of TIME_SLOTS) {
+                const tr = document.createElement("tr");
+                tr.appendChild(document.createElement("td")).textContent = slot;
+
+                for (const day of DAYS) {
+                    const td = document.createElement("td");
+
+                    if (slot.includes("BREAK")) {
+                        td.textContent = "BREAK TIME";
+                    } else {
+                        let pick = null;
+
+                        // Try to find a subject not yet used in this day AND not in this slot
+                        for (let i = 0; i < pool.length; i++) {
+                            if (
+                                !usedPerDay[day].has(pool[i].subject) &&
+                                !usedPerSlot[slot].has(pool[i].subject)
+                            ) {
+                                pick = pool.splice(i, 1)[0]; // remove from pool
+                                usedPerDay[day].add(pick.subject);
+                                usedPerSlot[slot].add(pick.subject);
+                                break;
+                            }
+                        }
+
+                        if (pick) {
+                            td.textContent = pick.subject + " — " + pick.teacher;
+                            scheduleRecords.push({
+                                teacher: pick.teacher,
+                                subject: pick.subject,
+                                grade: grade,
+                                section: section,
+                                day: day,
+                                time: slot,
+                            });
+                        } else {
+                            td.textContent = "(Free)";
+                        }
+                    }
+
+                    tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            }
+            table.appendChild(tbody);
+            out.appendChild(table);
+        });
+
+        loading.style.display = "none";
+    }, 1000);
+}
+
+        function showTeacherSchedule() {
+            const teacher = document.getElementById("teacherLookup").value.trim();
+            const out = document.getElementById("teacherOutput");
+            out.innerHTML = "";
+
+            if (!teacher) {
+                out.textContent = "Enter a teacher name.";
+                return;
+            }
+
+            const records = scheduleRecords.filter((r) => r.teacher.toLowerCase() === teacher.toLowerCase());
+
+            if (records.length === 0) {
+                out.textContent = "No schedule found for " + teacher;
+                return;
+            }
+
+            const table = document.createElement("table");
+            const thead = document.createElement("thead");
+            const trh = document.createElement("tr");
+            trh.appendChild(document.createElement("th")).textContent = "Day";
+            trh.appendChild(document.createElement("th")).textContent = "Time";
+            trh.appendChild(document.createElement("th")).textContent = "Grade & Section";
+            trh.appendChild(document.createElement("th")).textContent = "Subject";
+            thead.appendChild(trh);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+            records.forEach((r) => {
+                const tr = document.createElement("tr");
+                tr.appendChild(document.createElement("td")).textContent = r.day;
+                tr.appendChild(document.createElement("td")).textContent = r.time;
+                tr.appendChild(document.createElement("td")).textContent = r.grade + " — " + r.section;
+                tr.appendChild(document.createElement("td")).textContent = r.subject;
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            out.appendChild(table);
+        }
+
+        function resetOutput() {
+            scheduleRecords = [];
+            document.getElementById("output").textContent = "No schedule generated yet.";
+            document.getElementById("teacherOutput").textContent = "No teacher selected.";
+        }
+
+        function shuffle(array) {
+            let a = array.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+    </script>
+</body>
+</html>

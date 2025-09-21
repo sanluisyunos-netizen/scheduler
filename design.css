@@ -1,0 +1,275 @@
+body {
+	text-align: center;	
+}
+
+#div1 {
+	border-style: groove;
+	border-width: 2px;
+	border-color: black;
+	border-radius: 5px;
+	width: 450px;
+	text-align: center;
+	padding: 25px 5%;
+	position: relative;
+	top: 75px;
+	left: 350px;
+	background:
+	linear-gradient(#BBDCE5, #ECEEDF, #D9C4B0, #CFAB8D);	
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+#openModal {
+	background-color: #D6CEDB;
+  	border-style: groove;
+  	border-width: 2px;
+  	border-radius: 10px;
+  	color: #000000;
+  	padding: 15px 32px;
+  	position: relative;
+  	top: 10px;
+  	text-align: center;
+  	text-decoration: none;
+  	display: inline-block;
+  	font-size: 18px;
+  	box-shadow: 0 10px 8px 0 rgba(0, 0, 0, 0.2), 0 10px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+dialog {
+	position: relative;
+	bottom: 10px;
+	height: 500px;
+}
+
+#h2 {
+	position: relative;
+	bottom: 45px;
+	text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+#h1 {
+	position: relative;
+	bottom: 35px;
+	left: 150px;
+	text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+#strandName {
+	font-size: 25px;
+	position: relative;
+	right: 290px;
+	bottom: 2px;
+	text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+#strand {
+	border-style: groove;
+	border-radius: 5px;
+	background-color:;
+	position: relative;
+	right: 280px;
+	bottom: 1%;
+	width: 20%;
+}
+
+select {
+	border: 2px solid black;
+	border-radius: 5px;
+	padding: 1px 2px;
+	font-size: 16px;
+	font-style: italic;
+}
+
+#gradeName {
+	font-size: 25px;
+	position: relative;
+	left: 8%;	
+	bottom: 52px;
+	text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+#grade {
+	border-style: groove;
+	border-radius: 5px;
+	position: relative;
+	left: 9%;
+	bottom: 54px;
+	width: 20%;
+}
+
+#genSched {
+	background-color: #04AA6D;
+  	border-width: 2px;
+  	border-radius: 15px;;
+  	padding: 10px 40px;
+  	box-shadow: 0 10px 8px 0 rgba(0, 0, 0, 0.2), 0 10px 20px 0 rgba(0, 0, 0, 0.19);
+  	position: relative;
+  	left: 3%;
+  	bottom: 30%;
+}
+
+#closeModal {
+	background-color: #04AA6D;
+  	border-width: 2px;
+  	border-radius: 10px;
+  	padding: 10px 32px;
+  	box-shadow: 0 10px 8px 0 rgba(0, 0, 0, 0.2), 0 10px 20px 0 rgba(0, 0, 0, 0.19);
+  	position: relative;
+  	left: 10%;
+  	top: 5%;
+}
+
+#coreSub {
+	font-size: 24px;
+	position: relative;
+	right: 324px;
+	text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+	bottom: 60px;
+}
+
+#coreSubjectInput {
+	border-style: groove;
+	position: relative;
+	right: 92px;
+	bottom: 18%;
+	width: 18%;
+}
+
+input {
+	border: 2px solid black;
+	border-radius: 5px;
+	padding: 0px 5px;
+	font-size: 16px;
+	font-style: italic;
+}
+
+#coreTeacherInput {
+	position: relative;
+	right: 88px;
+	bottom: 18%;
+	width: 18%;
+}
+
+#coreTimesInput {
+	position: relative;
+	right: 93px;
+	bottom: 18%;
+	width: 18%;
+}
+
+#addSubject {
+	background-color: #D6CEDB;
+  	border-style: groove;
+  	border-width: 2px;
+  	border-radius: 5px;
+  	color: #000000;
+  	padding: 1px 20px;
+  	position: relative;
+  	right: 85px;
+  	bottom: 90px;
+  	text-align: center;
+  	text-decoration: none;
+  	display: inline-block;
+  	font-size: 14px;
+}
+
+#specializedSub {
+	font-size: 24px;
+	position: relative;
+	right: 285px;
+	text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+	bottom: 100px;
+}
+
+#strandInput {
+	position: relative;
+	left: 15px;
+	bottom: 130px;
+	width: 18%;
+}
+
+#specSubjectInput {
+	position: relative;
+	left: 18px;
+	bottom: 130px;
+	width: 18%;
+}
+
+#specTeacherInput {
+	position: relative;
+	bottom: 130px;
+	left: 20px;
+	width: 18%;
+}
+
+#specTimesInput {
+	position: relative;
+	bottom: 130px;
+	left: 13px;
+	width: 18%;
+}
+
+#addSpecialized {
+	background-color: #D6CEDB;
+  	border-style: groove;
+  	border-width: 2px;
+  	border-radius: 5px;
+  	color: #000000;
+  	padding: 1px 20px;
+  	position: relative;
+  	left: 20px;
+  	bottom: 130px;
+  	text-align: center;
+  	text-decoration: none;
+  	display: inline-block;
+  	font-size: 13px;
+}
+
+#clear {
+	background-color: #04AA6D;
+  	border-width: 2px;
+  	border-radius: 15px;;
+  	padding: 10px 40px;
+  	box-shadow: 0 10px 8px 0 rgba(0, 0, 0, 0.2), 0 10px 20px 0 rgba(0, 0, 0, 0.19);
+  	position: relative;
+  	left: 3%;
+  	bottom: 30%;	
+}
+
+#clearSpec {
+	background-color: #04AA6D;
+  	border-width: 2px;
+  	border-radius: 15px;;
+  	padding: 10px 40px;
+  	box-shadow: 0 10px 8px 0 rgba(0, 0, 0, 0.2), 0 10px 20px 0 rgba(0, 0, 0, 0.19);
+  	position: relative;
+  	left: 3%;
+  	bottom: 30%;
+}
+
+#coreSubjectsList li {
+    position: relative;
+    bottom: 90px;
+}
+
+#specSubjectsList li {
+	position: relative;
+	bottom: 20px;
+}
+
+.subjectlist {
+	margin-left: 20px;
+}
+
+#specSubjectsList h4 {
+    position: relative;
+    bottom: 150px;
+    color: #222;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#specSubjectsList ul {
+    position: relative;
+    bottom: 145px;
+}
+
